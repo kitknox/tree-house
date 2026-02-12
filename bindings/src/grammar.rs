@@ -14,7 +14,7 @@ pub const MIN_COMPATIBLE_ABI_VERSION: u32 = 13;
 pub const ABI_VERSION: u32 = 15;
 
 // opaque pointer
-enum GrammarData {}
+pub enum GrammarData {}
 
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -65,6 +65,16 @@ impl Grammar {
         } else {
             Err(Error::IncompatibleVersion { version })
         }
+    }
+
+    /// Creates a Grammar from a statically linked language function pointer.
+    ///
+    /// # Safety
+    /// `language_fn` must be a valid tree-sitter language function (e.g. `tree_sitter_rust`).
+    pub unsafe fn from_language_fn(
+        language_fn: unsafe extern "C" fn() -> NonNull<GrammarData>,
+    ) -> Result<Grammar, Error> {
+        Grammar::from_grammar_data(language_fn())
     }
 
     pub fn abi_version(self) -> u32 {
